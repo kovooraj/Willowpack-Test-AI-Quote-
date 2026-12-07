@@ -125,7 +125,7 @@ a{color:inherit}
 #bookBtn.booked{background:transparent;color:var(--green-700);border:1px solid var(--green);box-shadow:none;cursor:default;pointer-events:none}
 :root[data-theme=dark] #bookBtn.booked,.dark #bookBtn.booked{color:var(--green)}
 .portal-cta-row{margin:12px 0 0}
-.portal-cta{display:inline-flex;text-decoration:none}
+.bubble a.portal-cta,.portal-cta{display:inline-flex;text-decoration:none;color:#fff}
 .chip.rec.picked::after{opacity:.9}
 .replies.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .chip.slot{border-radius:14px;padding:12px 14px;text-align:left;display:flex;flex-direction:column;gap:2px;line-height:1.3}
