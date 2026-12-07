@@ -363,7 +363,7 @@
       $('#qId').textContent = 'Quote ' + qt.id + (qt.quantity ? ' · ' + Number(qt.quantity).toLocaleString('en-CA') + ' units' : '') + (qt.summary ? ' · ' + qt.summary : '');
       $('#qVal').textContent = money(tot, cur) + (qt.discounted_total != null ? ' (5% chat discount)' : '');
       $('#quotePill').classList.add('show'); setStage(3);
-      if (/^accepted/.test(String(qt.outcome || ''))) { markAccepted(); setStage(4); }
+      if (/^accepted/.test(String(qt.outcome || ''))) { markAccepted(); setStage(4); portal.seen(qt); }
       bridge.send('wp:quote', { status: /^accepted/.test(String(qt.outcome || '')) ? 'accepted' : 'quoted', quote_id: String(qt.id) });
     }
     function detectQuote(text) {
@@ -394,6 +394,12 @@
       setBusy: function (b) { send.disabled = b || !input.value.trim(); },
       onMissed: function () { ask(LIVE_MISSED, { silent: true }); }
     }) : { active: function () { return false; }, start: function () {}, resume: function () {}, reset: function () {}, send: function () {} };
+    /* Portal quote (assets/wp-portal.js): after an accepted quote, the closing message links to the Willowpack Portal to complete the purchase. */
+    var portal = window.WPPortal ? WPPortal.attach({
+      getSession: function () { return sessionId; }, post: post, historyUrl: HISTORY_URL, row: row, esc: esc, md: md, mark: MARK, scrollEnd: scrollEnd,
+      bookBtn: function () { return document.getElementById('bookBtn'); },
+      onReady: function (p) { bridge.send('wp:portal', { quote_number: p.number || '', url: p.url }); }
+    }) : { seen: function () {}, click: function () { return false; }, reset: function () {} };
     /* Tier A hesitation nudge: Riley's reply carries nudge: true; if the customer does nothing for 45 s, Riley is asked (quietly) to nudge once. */
     var nudge = window.WPLive && WPLive.nudger ? WPLive.nudger({ getSession: function () { return sessionId; }, fire: function () { if (!busy && !live.active()) ask(NUDGE, { silent: true }); } }) : { arm: function () {}, cancel: function () {} };
 
@@ -428,7 +434,7 @@
     }
 
     function resetThread() {
-      live.reset(); nudge.cancel();
+      live.reset(); nudge.cancel(); portal.reset();
       inner.innerHTML = ''; stage = 0; setStage(0); $('#quotePill').classList.remove('show');
       var bb = $('#bookBtn'); bb.classList.remove('booked'); bb.disabled = false; bb.textContent = 'Accept this quote';
       engaged = false; bookedNow = false; updateCallBtn();
@@ -528,7 +534,7 @@
 
     $('#callBtn').addEventListener('click', openCall);
     $('#closeChat').addEventListener('click', closeChat);
-    $('#bookBtn').addEventListener('click', function () { if ($('#bookBtn').classList.contains('booked')) return; ask(acceptMsg()); });
+    $('#bookBtn').addEventListener('click', function () { if (portal.click()) return; if ($('#bookBtn').classList.contains('booked')) return; ask(acceptMsg()); });
     $('#newQuote').addEventListener('click', function () { newInquiry(''); input.focus(); });
     $('#historyBtn').addEventListener('click', function () { chat.classList.contains('show-history') ? closeHistory() : openHistory(); });
     $('#historyClose').addEventListener('click', closeHistory);

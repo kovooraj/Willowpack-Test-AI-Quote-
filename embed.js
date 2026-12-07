@@ -199,10 +199,11 @@
       case 'wp:close': if (!frame.hidden) close(); break;  /* ignore a late close from a frame that is no longer showing */
       case 'wp:session': if (m.session_id) { hasSession = true; emit('session', { session_id: String(m.session_id) }); } break;
       case 'wp:quote': emit('quote', { status: String(m.status || ''), quote_id: m.quote_id ? String(m.quote_id) : '' }); break;
+      case 'wp:portal': if (/^https:\/\//.test(m.url || '')) emit('portal', { quote_number: String(m.quote_number || ''), url: String(m.url) }); break;
       case 'wp:open-chat': openChat(m.fresh ? { fresh: true } : { resume: /^[A-Za-z0-9-]{8,64}$/.test(m.resume || '') ? m.resume : '' }); break;
     }
   });
-  /* Page-level DOM events so marketers can hook analytics: willowpack:session / willowpack:quote */
+  /* Page-level DOM events so marketers can hook analytics: willowpack:session / willowpack:quote / willowpack:portal */
   function emit(name, detail) { try { w.dispatchEvent(new CustomEvent('willowpack:' + name, { detail: detail })); } catch (e) {} }
 
   /* ================= Continue my quote pill ================= */
